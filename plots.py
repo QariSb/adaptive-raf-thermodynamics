@@ -9,11 +9,11 @@ from cycler import cycler
 plt.rcParams.update({
     "font.family": "serif",
     "font.size": 12,
-    "axes.titlesize": 16,
-    "axes.labelsize": 14,
-    "legend.fontsize": 11,
-    "xtick.labelsize": 12,
-    "ytick.labelsize": 12,
+    "axes.titlesize": 20,
+    "axes.labelsize": 18,
+    "legend.fontsize": 14,
+    "xtick.labelsize": 16,
+    "ytick.labelsize": 16,
     "axes.linewidth": 1.2,
     "lines.linewidth": 2.2,
     "axes.titleweight": "bold",
@@ -79,6 +79,9 @@ def plot_with_uncertainty(ax, series):
     ax.fill_between(series.index, mean - std, mean + std, alpha=0.22)
     style_axis(ax)
 
+def big_bold_suptitle(fig, text, y=1.05, size=24):
+    fig.suptitle(text, y=y, fontsize=size, fontweight="bold")
+
 # ============================================================
 # FIGURE 0 — PPO TRAINING CONVERGENCE
 # ============================================================
@@ -99,12 +102,11 @@ vx, vmean, vstd = block_stats(value_loss, BLOCK_SIZE)
 fig, axes = plt.subplots(3, 1, figsize=(10, 9), sharex=True, constrained_layout=True)
 
 plot_training_panel(axes[0], reward, reward_s, rx, rmean, rstd, "Reward")
-axes[0].set_title("PPO Training Convergence")
-
 plot_training_panel(axes[1], kl, kl_s, kx, kmean, kstd, "Approx. KL")
-
 plot_training_panel(axes[2], value_loss, vl_s, vx, vmean, vstd, "Value loss")
 axes[2].set_xlabel("Episode")
+
+big_bold_suptitle(fig, "PPO Training Convergence", y=1.02, size=24)
 
 fig.savefig("Fig0_PPO_Convergence.png")
 plt.show()
@@ -132,7 +134,8 @@ for ax, m in zip(axes1, chemistry_metrics):
         ax.set_xlabel("Episode")
 
 axes1[0].set_ylabel("Chemical scale")
-fig1.suptitle("Chemical Population and Reaction Dynamics", y=1.05)
+big_bold_suptitle(fig1, "Chemical Population and Reaction Dynamics", y=1.05, size=22)
+
 fig1.tight_layout()
 fig1.savefig("Fig1_Chemistry_Dynamics.png")
 plt.show()
@@ -156,7 +159,8 @@ for ax, m in zip(axes2, physics_metrics):
         ax.set_xlabel("Episode")
 
 axes2[0].set_ylabel("Physical scale")
-fig2.suptitle("Nonequilibrium Physical Constraints", y=1.05)
+big_bold_suptitle(fig2, "Nonequilibrium Physical Constraints", y=1.05, size=22)
+
 fig2.tight_layout()
 fig2.savefig("Fig2_Physics_Constraints.png")
 plt.show()
@@ -176,10 +180,12 @@ for ax, (x, y) in zip(axes3, phase_pairs):
     if x in df.columns and y in df.columns:
         ax.scatter(df[x], df[y], s=18, alpha=0.65)
         ax.set_xlabel(x.replace("_", " ").title())
-        ax.set_ylabel(y.replace("_", " ").title())
+        label_map = {"mean_AI": r"$\langle A \rangle$"}
+        ax.set_ylabel(label_map.get(y, y.replace("_", " ").title()))
         style_axis(ax)
 
-fig3.suptitle("Assembly Structure and Emergence Phase Diagrams", y=1.05)
+big_bold_suptitle(fig3, "Assembly Structure and Emergence Phase Diagrams", y=1.05, size=22)
+
 fig3.tight_layout()
 fig3.savefig("Fig3_Emergence_Phase_Diagrams.png")
 plt.show()
